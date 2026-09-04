@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A kernel-checked exclusion certificate for Erdős Problem 647, to 10^8"
+  description: >-
+    Erdős Problem 647 asks whether there is any n > 24 with
+    max_{m < n} (m + tau(m)) <= n + 2, where tau counts divisors. The value
+    n = 24 works and the question is open. This entry advertises a bounded
+    exclusion: no such n exists in the range (24, 10^8]. It does not resolve
+    the problem and makes no claim about n > 10^8.
+
+    The exclusion is certified rather than searched at check time. A witness
+    for a cover position is an offset together with prime-power pairs dividing
+    m, certifying tau(m) >= prod (e + 1); every prime in a pair is below 1024
+    and is checked prime by eleven trial divisions, so no primality
+    certificates appear. A chain of such witnesses covers the interval, and
+    each certificate chunk is discharged by a single decide against the chain
+    checker.
+
+    The inner predicate is written exactly as google-deepmind/formal-conjectures
+    writes it, so that the exclusion refutes the same statement the upstream
+    repository poses.
+  authors:
+    - "Ibrahim Mian"
+    - "Shayaan Siddique"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ibrahim Mian"
+repository:
+  role: "thin-wrapper"
+  substantive_formalization:
+    id: "ibrahimmian36/decanus"
+    revision: "f477e5c3feea9ba66201653a326c6235041a74e1"
+classification:
+  arxiv: ["cs.LO", "math.NT"]
+  msc2020: ["11N56", "68V20"]
+sources:
+  - title: "A Kernel-Checked Exclusion Certificate for Erdős Problem 647"
+    authors:
+      - "Ibrahim Mian"
+      - "Shayaan Siddique"
+    id: "https://arxiv.org/abs/2608.17880"
+    type: "paper"
+    relationship: "formalizes"
+    note: >-
+      The authors' own paper describing the certificate format, the chain
+      construction and the verification legs. The paper reports a further rung
+      at 10^9; that rung's certificate is roughly 260 MB of generated Lean and
+      ships as a release asset rather than in the repository, so it is outside
+      the pinned commit and is not part of this entry.
+  - title: "Erdős Problem 647"
+    id: "https://www.erdosproblems.com/647"
+    type: "website"
+    relationship: "formalizes"
+    note: >-
+      The problem as posed. Erdős asks whether any n > 24 satisfies
+      max_{m < n}(m + tau(m)) <= n + 2.
+  - title: "Formal Conjectures: ErdosProblems/647"
+    authors:
+      - "The Formal Conjectures Authors"
+    id: "https://github.com/google-deepmind/formal-conjectures"
+    type: "repository"
+    location: "FormalConjectures/ErdosProblems/647.lean at commit c252a41054125b5fd9c8356e2137cd9b55337657"
+    relationship: "background"
+    note: >-
+      The advertised theorem negates the inner predicate of the upstream
+      erdos_647 statement, on the range (24, 10^8]. The expression is written
+      identically so that the two are comparable.
+  - title: "Erdős problem 647: certificate data and verification artifacts"
+    authors:
+      - "Ibrahim Mian"
+      - "Shayaan Siddique"
+    id: "https://doi.org/10.5281/zenodo.21996019"
+    type: "dataset"
+    relationship: "background"
+    note: >-
+      Archived source, certificate data and the raw results of two from-source
+      verification legs compiled with gcc and clang.
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: >-
+        The Lean development — witness format, divisor-count soundness, chain
+        argument and the bridge to the upstream predicate — was written and
+        proved by the authors.
+    - method: "other"
+      framework: "Python generator and independent replayer"
+      tool_setup: >-
+        The certificate itself is machine-generated: gen_chain.py emits the
+        witness chain and verify_chain.py, a separate pure-Python
+        implementation, replays every witness before the chunks are emitted as
+        Lean. The chunks are then discharged in Lean by a single decide each,
+        so the kernel is the thing that certifies them and the generator is
+        never trusted.
+  notes: >-
+    No proof step is closed by an automated prover. Nothing in the development
+    uses native_decide: the whole-library audit in Erdos647/AxiomAudit.lean
+    fails the build if any theorem under Erdos647.* depends on anything beyond
+    propext, Classical.choice and Quot.sound, which excludes both sorryAx and
+    the native_decide axioms.
+
+review:
+  status: "internal"
+  notes: >-
+    Verified from source on two independent toolchains, gcc and clang, with the
+    raw results of both legs archived at doi:10.5281/zenodo.21996019. Axioms are
+    gated twice: a curated manifest in Erdos647/AxiomCheck.lean and a mechanical
+    whole-library audit in Erdos647/AxiomAudit.lean, both required to pass in CI
+    on every push. No external peer review of the formalization has taken place.

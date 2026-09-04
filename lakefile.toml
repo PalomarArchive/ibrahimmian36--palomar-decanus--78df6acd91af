@@ -1,0 +1,22 @@
+name = "decanus-palomar"
+defaultTargets = ["Challenge", "Solution"]
+
+# Mirrors the decanus lakefile so the advertised statement elaborates in the
+# same environment as the development it is compared against.
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "decanus"
+git = "https://github.com/ibrahimmian36/decanus.git"
+rev = "f477e5c3feea9ba66201653a326c6235041a74e1"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
